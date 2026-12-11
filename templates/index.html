@@ -1,0 +1,111 @@
+<!-- templates/index.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <!-- PWA Meta Tags -->
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Alfredough POS">
+    <meta name="theme-color" content="#ff3c38">
+
+    <!-- Manifest -->
+    <link rel="manifest" href="/static/manifest.json">
+
+    <!-- iOS Icons -->
+    <link rel="apple-touch-icon" href="/static/icons/icon-192.png">
+  <meta charset="UTF-8">
+  <title>POS System - Home</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+      body {
+          height: 100vh;
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          background: linear-gradient(135deg, #ff914d, #ff4e50, #ffc837);
+          font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+          margin: 0;
+          overflow: hidden;
+      }
+
+      /* Floating food icons */
+      .food-icon {
+          position: absolute;
+          font-size: 2.5rem;
+          opacity: 0.15;
+          animation: float 6s infinite ease-in-out;
+      }
+      .food1 { top: 10%; left: 15%; animation-delay: 0s; }
+      .food2 { top: 20%; right: 20%; animation-delay: 2s; }
+      .food3 { bottom: 15%; left: 20%; animation-delay: 4s; }
+      .food4 { bottom: 10%; right: 15%; animation-delay: 1s; }
+
+      @keyframes float {
+          0%, 100% { transform: translateY(0px); }
+          50% { transform: translateY(-20px); }
+      }
+
+      .home-card {
+          width: 100%;
+          max-width: 460px;
+          background: rgba(255, 255, 255, 0.9);
+          border-radius: 20px;
+          padding: 40px 30px;
+          text-align: center;
+          box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+          backdrop-filter: blur(8px);
+          animation: fadeIn 0.8s ease;
+          z-index: 5;
+      }
+      .home-card h1 {
+          font-size: 1.8rem;
+          font-weight: 700;
+          margin-bottom: 25px;
+          color: #ff4e50;
+      }
+      .btn-custom {
+          width: 100%;
+          border-radius: 12px;
+          font-weight: 600;
+          padding: 12px;
+          margin-top: 12px;
+          transition: all 0.3s ease;
+      }
+      .btn-custom:hover {
+          transform: translateY(-3px) scale(1.02);
+          box-shadow: 0 6px 15px rgba(0,0,0,0.15);
+      }
+      @keyframes fadeIn {
+          from { opacity: 0; transform: translateY(20px); }
+          to { opacity: 1; transform: translateY(0); }
+      }
+  </style>
+</head>
+<!-- Service Worker Register -->
+
+<body>
+  <!-- Floating Food Emojis -->
+  <div class="food-icon food1">🍔</div>
+  <div class="food-icon food2">🍕</div>
+  <div class="food-icon food3">🍟</div>
+  <div class="food-icon food4">🥤</div>
+
+  <!-- index.html - Add public invoice viewing option -->
+<div class="home-card">
+    <h1>🍔 Welcome to Alfredough POS 🍕</h1>
+    <a href="{{ url_for('admin_login') }}" class="btn btn-primary btn-custom">🔑 Admin Login</a>
+    <a href="{{ url_for('create_order') }}" class="btn btn-success btn-custom">🛒 Create Order</a>
+    <a href="{{ url_for('public_invoices', range_type='today') }}" class="btn btn-warning btn-custom">🧾 View Today's Invoices</a>
+</div>
+
+<script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('/static/sw.js')
+      .then(() => console.log('PWA Ready!'))
+      .catch(err => console.log('SW Error:', err));
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kitchen Display - Alfredough</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            color: #fff;
+            overflow-x: hidden;
+            padding: 0;
+            margin: 0;
+            min-height: 100vh;
+        }
+        
+        .container {
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .header {
+            text-align: center;
+            padding: 20px;
+            background: rgba(255, 107, 53, 0.1);
+            margin-bottom: 25px;
+            border-radius: 15px;
+            border: 2px solid #ff6b35;
+            backdrop-filter: blur(10px);
+        }
+        
+        .header h1 {
+            color: #ff6b35;
+            font-size: 2.8rem;
+            margin-bottom: 8px;
+            text-shadow: 0 2px 10px rgba(255, 107, 53, 0.3);
+        }
+        
+        .header .time {
+            font-size: 1.4rem;
+            color: #e6e6e6;
+            font-weight: bold;
+        }
+        
+        .header .status {
+            font-size: 1rem;
+            color: #4ecdc4;
+            margin-top: 8px;
+        }
+
+        /* Order Columns Layout */
+        .orders-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .order-column {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        .column-header {
+            text-align: center;
+            padding: 15px;
+            margin: -20px -20px 20px -20px;
+            border-radius: 15px 15px 0 0;
+            font-size: 1.3rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .dinein-header { background: linear-gradient(135deg, #28a745, #20c997); }
+        .takeaway-header { background: linear-gradient(135deg, #17a2b8, #6f42c1); }
+        .delivery-header { background: linear-gradient(135deg, #ff6b35, #fd7e14); }
+
+        /* Order Cards */
+        .order-card {
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+            padding: 18px;
+            margin-bottom: 18px;
+            border-left: 5px solid #ff6b35;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .order-card.new {
+            border-left-color: #4ecdc4;
+            animation: glow 2s infinite;
+        }
+
+        .order-card.urgent {
+            border-left-color: #ff4757;
+            animation: urgentGlow 1s infinite;
+        }
+
+        .order-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .order-id {
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: #ff6b35;
+        }
+
+        .order-time {
+            font-size: 0.9rem;
+            color: #aaa;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .timer {
+            background: #ff6b35;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        .timer.warning { background: #ffa502; }
+        .timer.danger { background: #ff4757; }
+
+        .order-type {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        .order-info {
+            color: #4ecdc4;
+            margin-bottom: 12px;
+            font-size: 0.95rem;
+            padding: 8px;
+            background: rgba(78, 205, 196, 0.1);
+            border-radius: 6px;
+        }
+
+        /* Items List */
+        .items-list {
+            margin-top: 15px;
+        }
+
+        .item {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 12px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            border-left: 3px solid #ff6b35;
+            transition: all 0.3s ease;
+        }
+
+        .item:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateX(5px);
+        }
+
+        .item.completed {
+            opacity: 0.6;
+            border-left-color: #28a745;
+        }
+
+        .item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6px;
+        }
+
+        .item-quantity {
+            background: #ff6b35;
+            color: white;
+            padding: 4px 10px;
+            border-radius: 15px;
+            font-weight: bold;
+            font-size: 0.9rem;
+            min-width: 40px;
+            text-align: center;
+        }
+
+        .item-name {
+            font-weight: bold;
+            font-size: 1.1rem;
+            color: #fff;
+            flex: 1;
+            margin-left: 10px;
+        }
+
+        .item-variant {
+            color: #aaa;
+            font-size: 0.9rem;
+            margin-left: 50px;
+            font-style: italic;
+        }
+
+        .item-actions {
+            margin-top: 10px;
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            font-size: 0.8rem;
+        }
+
+        .btn-complete {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-complete:hover {
+            background: #218838;
+            transform: scale(1.05);
+        }
+
+        .btn-urgent {
+            background: #ff4757;
+            color: white;
+        }
+
+        .btn-urgent:hover {
+            background: #dc3545;
+            transform: scale(1.05);
+        }
+
+        /* No Orders State */
+        .no-orders {
+            text-align: center;
+            padding: 60px 20px;
+            grid-column: 1 / -1;
+        }
+
+        .no-orders h2 {
+            font-size: 2rem;
+            color: #666;
+            margin-bottom: 15px;
+        }
+
+        .no-orders p {
+            font-size: 1.2rem;
+            color: #888;
+        }
+
+        /* Animations */
+        @keyframes glow {
+            0%, 100% { box-shadow: 0 0 10px rgba(78, 205, 196, 0.3); }
+            50% { box-shadow: 0 0 20px rgba(78, 205, 196, 0.6); }
+        }
+
+        @keyframes urgentGlow {
+            0%, 100% { box-shadow: 0 0 10px rgba(255, 71, 87, 0.3); }
+            50% { box-shadow: 0 0 20px rgba(255, 71, 87, 0.8); }
+        }
+
+        /* Auto-refresh Notification */
+        .refresh-notice {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(255, 107, 53, 0.9);
+            padding: 10px 15px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        /* Scrollbar Styling */
+        .order-column::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        .order-column::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+        }
+        
+        .order-column::-webkit-scrollbar-thumb {
+            background: #ff6b35;
+            border-radius: 10px;
+        }
+        
+        .order-column::-webkit-scrollbar-thumb:hover {
+            background: #e55a2b;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .orders-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .order-card {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>👨‍🍳 ALFREDOUGH KITCHEN</h1>
+            <div class="time" id="current-time">Loading...</div>
+            <div class="status" id="order-count">{{ orders|length }} Pending Orders</div>
+        </div>
+        
+        {% if orders %}
+        <div class="orders-container">
+            <!-- Dine-in Orders Column -->
+            <div class="order-column">
+                <div class="column-header dinein-header">
+                    🍽️ DINE-IN ORDERS
+                </div>
+                {% for order in orders if order.order_type == 'dinning' %}
+                <div class="order-card {% if (now - order.created_at).seconds < 300 %}new{% endif %}">
+                    <div class="order-header">
+                        <div class="order-id">#{{ order.id }}</div>
+                        <div class="order-type">{{ order.order_type|upper }}</div>
+                    </div>
+                    
+                    <div class="order-time">
+                        ⏰ {{ order.created_at.strftime('%H:%M') }} • 
+                        {% set minutes_ago = (now - order.created_at).seconds // 60 %}
+                        <span class="timer {% if minutes_ago > 15 %}warning{% endif %} {% if minutes_ago > 30 %}danger{% endif %}">
+                            {{ minutes_ago }} min
+                        </span>
+                    </div>
+                    
+                    {% if order.extra_info %}
+                    <div class="order-info">
+                        📍 {{ order.extra_info }}
+                    </div>
+                    {% endif %}
+                    
+                    <div class="items-list">
+                        <div class="item">
+                            <div class="item-header">
+                                <span class="item-quantity">x{{ order.quantity }}</span>
+                                <span class="item-name">{{ order.product_name }}</span>
+                            </div>
+                            {% if order.variant_name %}
+                            <div class="item-variant">{{ order.variant_name }}</div>
+                            {% endif %}
+                            <div class="item-actions">
+                                <button class="btn btn-complete" onclick="completeItem(this)">✅ Complete</button>
+                                <button class="btn btn-urgent" onclick="toggleUrgent(this)">🚨 Urgent</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            
+            <!-- Takeaway Orders Column -->
+            <div class="order-column">
+                <div class="column-header takeaway-header">
+                    🥡 TAKEAWAY ORDERS
+                </div>
+                {% for order in orders if order.order_type == 'Takeaway' %}
+                <div class="order-card {% if (now - order.created_at).seconds < 300 %}new{% endif %}">
+                    <div class="order-header">
+                        <div class="order-id">#{{ order.id }}</div>
+                        <div class="order-type">{{ order.order_type|upper }}</div>
+                    </div>
+                    
+                    <div class="order-time">
+                        ⏰ {{ order.created_at.strftime('%H:%M') }} • 
+                        {% set minutes_ago = (now - order.created_at).seconds // 60 %}
+                        <span class="timer {% if minutes_ago > 15 %}warning{% endif %} {% if minutes_ago > 30 %}danger{% endif %}">
+                            {{ minutes_ago }} min
+                        </span>
+                    </div>
+                    
+                    {% if order.extra_info %}
+                    <div class="order-info">
+                        📍 {{ order.extra_info }}
+                    </div>
+                    {% endif %}
+                    
+                    <div class="items-list">
+                        <div class="item">
+                            <div class="item-header">
+                                <span class="item-quantity">x{{ order.quantity }}</span>
+                                <span class="item-name">{{ order.product_name }}</span>
+                            </div>
+                            {% if order.variant_name %}
+                            <div class="item-variant">{{ order.variant_name }}</div>
+                            {% endif %}
+                            <div class="item-actions">
+                                <button class="btn btn-complete" onclick="completeItem(this)">✅ Complete</button>
+                                <button class="btn btn-urgent" onclick="toggleUrgent(this)">🚨 Urgent</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            
+            <!-- Delivery Orders Column -->
+            <div class="order-column">
+                <div class="column-header delivery-header">
+                    🚚 DELIVERY ORDERS
+                </div>
+                {% for order in orders if order.order_type == 'Delivery' %}
+                <div class="order-card {% if (now - order.created_at).seconds < 300 %}new{% endif %}">
+                    <div class="order-header">
+                        <div class="order-id">#{{ order.id }}</div>
+                        <div class="order-type">{{ order.order_type|upper }}</div>
+                    </div>
+                    
+                    <div class="order-time">
+                        ⏰ {{ order.created_at.strftime('%H:%M') }} • 
+                        {% set minutes_ago = (now - order.created_at).seconds // 60 %}
+                        <span class="timer {% if minutes_ago > 15 %}warning{% endif %} {% if minutes_ago > 30 %}danger{% endif %}">
+                            {{ minutes_ago }} min
+                        </span>
+                    </div>
+                    
+                    {% if order.extra_info %}
+                    <div class="order-info">
+                        📍 {{ order.extra_info }}
+                    </div>
+                    {% endif %}
+                    
+                    <div class="items-list">
+                        <div class="item">
+                            <div class="item-header">
+                                <span class="item-quantity">x{{ order.quantity }}</span>
+                                <span class="item-name">{{ order.product_name }}</span>
+                            </div>
+                            {% if order.variant_name %}
+                            <div class="item-variant">{{ order.variant_name }}</div>
+                            {% endif %}
+                            <div class="item-actions">
+                                <button class="btn btn-complete" onclick="completeItem(this)">✅ Complete</button>
+                                <button class="btn btn-urgent" onclick="toggleUrgent(this)">🚨 Urgent</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% else %}
+        <div class="no-orders">
+            <h2>🎉 NO PENDING ORDERS</h2>
+            <p>All orders are completed! New orders will appear here automatically.</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="refresh-notice">
+        🔄 Auto-refresh every 30 seconds
+        <a href="/dashboard" class="back-btn">← Back to Dashboard</a>
+    </div>
+    
+
+    <script>
+        // Real-time clock
+        function updateClock() {
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString();
+            document.getElementById('current-time').textContent = timeStr;
+        }
+        
+        setInterval(updateClock, 1000);
+        updateClock();
+        
+        // Auto-refresh every 30 seconds
+        setInterval(() => {
+            location.reload();
+        }, 30000);
+        
+        // Complete item functionality
+        function completeItem(button) {
+            const item = button.closest('.item');
+            item.classList.add('completed');
+            button.textContent = '✅ Done';
+            button.disabled = true;
+            button.style.opacity = '0.7';
+            
+            // You can add AJAX call here to update server
+        }
+        
+        // Toggle urgent status
+        function toggleUrgent(button) {
+            const item = button.closest('.item');
+            const orderCard = button.closest('.order-card');
+            
+            item.classList.toggle('urgent');
+            orderCard.classList.toggle('urgent');
+            
+            if (item.classList.contains('urgent')) {
+                button.textContent = '⚠️ Urgent';
+                button.style.backgroundColor = '#ff6b35';
+            } else {
+                button.textContent = '🚨 Urgent';
+                button.style.backgroundColor = '#ff4757';
+            }
+        }
+        
+        // Update timer colors based on time
+        function updateTimers() {
+            document.querySelectorAll('.timer').forEach(timer => {
+                const minutes = parseInt(timer.textContent);
+                timer.className = 'timer';
+                if (minutes > 30) {
+                    timer.classList.add('danger');
+                } else if (minutes > 15) {
+                    timer.classList.add('warning');
+                }
+            });
+        }
+        
+        updateTimers();
+        
+        // Remove new order highlight after 5 minutes
+        setTimeout(() => {
+            document.querySelectorAll('.order-card.new').forEach(card => {
+                card.classList.remove('new');
+            });
+        }, 300000); // 5 minutes
+    </script>
+</body>
+</html>

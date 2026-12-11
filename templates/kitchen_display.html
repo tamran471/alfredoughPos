@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kitchen Display System - Alfredough</title>
+    <style>
+        :root {
+            --primary-color: #ff6b35;
+            --secondary-color: #2c3e50;
+            --accent-color: #e74c3c;
+            --completed-color: #27ae60;
+            --background-color: #1a1a1a;
+            --text-color: #ffffff;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--background-color);
+            color: var(--text-color);
+            overflow-x: hidden;
+            padding: 0;
+            margin: 0;
+        }
+        
+        .header {
+            background-color: var(--secondary-color);
+            padding: 15px 20px;
+            text-align: center;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+        }
+        
+        .header h1 {
+            font-size: 2rem;
+            margin: 0;
+            color: var(--primary-color);
+        }
+        
+        .current-time {
+            font-size: 1.2rem;
+            margin-top: 5px;
+        }
+        
+        .container {
+            margin-top: 100px;
+            padding: 20px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 20px;
+            max-width: 1800px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        .order-card {
+            background: linear-gradient(135deg, #2c2c2c, #1a1a1a);
+            border: 2px solid #444;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .order-card.new-order {
+            border-color: var(--primary-color);
+            animation: pulse 2s infinite;
+        }
+        
+        .order-card.urgent {
+            border-color: var(--accent-color);
+            animation: blink 1s infinite;
+        }
+        
+        .order-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #444;
+        }
+        
+        .order-id {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+        
+        .order-time {
+            font-size: 0.9rem;
+            color: #bbb;
+        }
+        
+        .order-type {
+            background-color: var(--secondary-color);
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+        
+        .order-info {
+            margin-bottom: 15px;
+            font-size: 0.9rem;
+            color: #ccc;
+        }
+        
+        .items-list {
+            margin-top: 10px;
+        }
+        
+        .item {
+            padding: 10px;
+            margin-bottom: 10px;
+            background-color: #2a2a2a;
+            border-radius: 8px;
+            border-left: 4px solid var(--primary-color);
+        }
+        
+        .item.completed {
+            border-left-color: var(--completed-color);
+            opacity: 0.7;
+        }
+        
+        .item.urgent {
+            border-left-color: var(--accent-color);
+            animation: item-blink 1s infinite;
+        }
+        
+        .item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 5px;
+        }
+        
+        .item-quantity {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-weight: bold;
+            font-size: 0.8rem;
+        }
+        
+        .item-name {
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+        
+        .item-variant {
+            color: #bbb;
+            font-size: 0.9rem;
+            margin-top: 2px;
+        }
+        
+        .item-notes {
+            margin-top: 5px;
+            padding: 5px;
+            background-color: #333;
+            border-radius: 5px;
+            font-size: 0.8rem;
+            color: #ffcc00;
+        }
+        
+        .item-actions {
+            margin-top: 10px;
+            display: flex;
+            gap: 10px;
+        }
+        
+        .btn {
+            padding: 5px 10px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.2s;
+        }
+        
+        .btn-complete {
+            background-color: var(--completed-color);
+            color: white;
+        }
+        
+        .btn-urgent {
+            background-color: var(--accent-color);
+            color: white;
+        }
+        
+        .timer {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background-color: var(--secondary-color);
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+        
+        .timer.warning {
+            background-color: #e67e22;
+        }
+        
+        .timer.danger {
+            background-color: var(--accent-color);
+            animation: blink 1s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(255, 107, 53, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(255, 107, 53, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 107, 53, 0); }
+        }
+        
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+        
+        @keyframes item-blink {
+            0%, 100% { border-left-color: var(--accent-color); }
+            50% { border-left-color: transparent; }
+        }
+        
+        .no-orders {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 50px;
+            font-size: 1.5rem;
+            color: #666;
+        }
+        
+        /* Column layout for different order types */
+        .order-columns {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            width: 100%;
+        }
+        
+        .column {
+            background-color: #2a2a2a;
+            border-radius: 10px;
+            padding: 15px;
+        }
+        
+        .column-header {
+            text-align: center;
+            padding: 10px;
+            margin-bottom: 15px;
+            border-bottom: 2px solid var(--primary-color);
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+        
+        /* Responsive design */
+        @media (max-width: 1200px) {
+            .order-columns {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .order-columns {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 1.5rem;
+            }
+        }
+        
+        /* Auto-refresh notification */
+        .refresh-notice {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background-color: var(--secondary-color);
+            padding: 10px 15px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            opacity: 0.7;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🧑‍🍳 Alfredough Kitchen Display</h1>
+        <div class="current-time" id="current-time">{{ now.strftime('%H:%M:%S') if now else '' }}</div>
+    </div>
+    
+    <div class="container">
+        {% if orders %}
+            <div class="order-columns">
+                <!-- Dine-in Orders Column -->
+                <div class="column">
+                    <div class="column-header">🍽️ Dine-in Orders</div>
+                    {% for order in orders if order.order_type == 'dinning' %}
+                    <div class="order-card new-order">
+                        <div class="order-header">
+                            <div class="order-id">#{{ order.order_id }}</div>
+                            <div class="order-type">{{ order.order_type }}</div>
+                        </div>
+                        <div class="order-time">
+                            {{ order.created_at.strftime('%H:%M') }} - 
+                            <span class="timer">{{\ ((now - order.created_at).seconds // 60)\ }} min</span>
+                        </div>
+                        {% if order.extra_info %}
+                        <div class="order-info">
+                            📍 {{ order.extra_info }}
+                        </div>
+                        {% endif %}
+                        
+                        <div class="items-list">
+                            {% for item in order.items %}
+                            <div class="item">
+                                <div class="item-header">
+                                    <span class="item-quantity">x{{ item.quantity }}</span>
+                                    <span class="item-name">{{ item.product_name }}</span>
+                                </div>
+                                {% if item.variant_name %}
+                                <div class="item-variant">{{ item.variant_name }}</div>
+                                {% endif %}
+                                {% if item.notes %}
+                                <div class="item-notes">📝 {{ item.notes }}</div>
+                                {% endif %}
+                                <div class="item-actions">
+                                    <button class="btn btn-complete">✅ Complete</button>
+                                    <button class="btn btn-urgent">🚨 Urgent</button>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                
+                <!-- Takeaway Orders Column -->
+                <div class="column">
+                    <div class="column-header">🥡 Takeaway Orders</div>
+                    {% for order in orders if order.order_type == 'Takeaway' %}
+                    <div class="order-card">
+                        <!-- Same structure as dine-in -->
+                        <div class="order-header">
+                            <div class="order-id">#{{ order.order_id }}</div>
+                            <div class="order-type">{{ order.order_type }}</div>
+                        </div>
+                        <div class="order-time">
+                            {{ order.created_at.strftime('%H:%M') }} - 
+                            <span class="timer">{{\ ((now - order.created_at).seconds // 60)\ }} min</span>
+                        </div>
+                        {% if order.extra_info %}
+                        <div class="order-info">
+                            📍 {{ order.extra_info }}
+                        </div>
+                        {% endif %}
+                        
+                        <div class="items-list">
+                            {% for item in order.items %}
+                            <div class="item">
+                                <div class="item-header">
+                                    <span class="item-quantity">x{{ item.quantity }}</span>
+                                    <span class="item-name">{{ item.product_name }}</span>
+                                </div>
+                                {% if item.variant_name %}
+                                <div class="item-variant">{{ item.variant_name }}</div>
+                                {% endif %}
+                                {% if item.notes %}
+                                <div class="item-notes">📝 {{ item.notes }}</div>
+                                {% endif %}
+                                <div class="item-actions">
+                                    <button class="btn btn-complete">✅ Complete</button>
+                                    <button class="btn btn-urgent">🚨 Urgent</button>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                
+                <!-- Delivery Orders Column -->
+                <div class="column">
+                    <div class="column-header">🚚 Delivery Orders</div>
+                    {% for order in orders if order.order_type == 'Delivery' %}
+                    <div class="order-card">
+                        <!-- Same structure as dine-in -->
+                        <div class="order-header">
+                            <div class="order-id">#{{ order.order_id }}</div>
+                            <div class="order-type">{{ order.order_type }}</div>
+                        </div>
+                        <div class="order-time">
+                            {{ order.created_at.strftime('%H:%M') }} - 
+                            <span class="timer">{{\ ((now - order.created_at).seconds // 60)\ }} min</span>
+                        </div>
+                        {% if order.extra_info %}
+                        <div class="order-info">
+                            📍 {{ order.extra_info }}
+                        </div>
+                        {% endif %}
+                        
+                        <div class="items-list">
+                            {% for item in order.items %}
+                            <div class="item">
+                                <div class="item-header">
+                                    <span class="item-quantity">x{{ item.quantity }}</span>
+                                    <span class="item-name">{{ item.product_name }}</span>
+                                </div>
+                                {% if item.variant_name %}
+                                <div class="item-variant">{{ item.variant_name }}</div>
+                                {% endif %}
+                                {% if item.notes %}
+                                <div class="item-notes">📝 {{ item.notes }}</div>
+                                {% endif %}
+                                <div class="item-actions">
+                                    <button class="btn btn-complete">✅ Complete</button>
+                                    <button class="btn btn-urgent">🚨 Urgent</button>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        {% else %}
+            <div class="no-orders">
+                <h2>No pending orders</h2>
+                <p>New orders will appear here automatically</p>
+            </div>
+        {% endif %}
+    </div>
+    
+    <div class="refresh-notice">
+        Auto-refresh every 30 seconds
+    </div>
+
+    <script>
+        // Real-time clock update
+        function updateClock() {
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString();
+            document.getElementById('current-time').textContent = timeStr;
+        }
+        
+        setInterval(updateClock, 1000);
+        updateClock();
+        
+        // Auto-refresh page every 30 seconds
+        setInterval(() => {
+            location.reload();
+        }, 30000);
+        
+        // Order completion functionality
+        document.querySelectorAll('.btn-complete').forEach(button => {
+            button.addEventListener('click', function() {
+                const item = this.closest('.item');
+                item.classList.add('completed');
+                this.textContent = '✅ Done';
+                this.disabled = true;
+                
+                // Yahan aap server ko update bhej sakte hain
+            });
+        });
+        
+        // Urgent marking functionality
+        document.querySelectorAll('.btn-urgent').forEach(button => {
+            button.addEventListener('click', function() {
+                const item = this.closest('.item');
+                item.classList.toggle('urgent');
+                
+                if (item.classList.contains('urgent')) {
+                    this.textContent = '⚠️ Urgent';
+                    this.style.backgroundColor = '#ff4757';
+                } else {
+                    this.textContent = '🚨 Urgent';
+                    this.style.backgroundColor = '';
+                }
+            });
+        });
+        
+        // Timer warnings
+        function updateTimers() {
+            document.querySelectorAll('.timer').forEach(timer => {
+                const minutes = parseInt(timer.textContent);
+                if (minutes > 20) {
+                    timer.classList.add('danger');
+                } else if (minutes > 10) {
+                    timer.classList.add('warning');
+                }
+            });
+        }
+        
+        updateTimers();
+    </script>
+</body>
+</html>

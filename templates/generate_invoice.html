@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Generate Invoice</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #1e1e2f, #2c2c54, #ff3c38);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding: 40px 20px;
+            min-height: 100vh;
+            color: white;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 30px;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        h1 {
+            text-align: center;
+            color: #ffdd57;
+            margin-bottom: 30px;
+        }
+        .option-card {
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            transition: all 0.3s;
+        }
+        .option-card:hover {
+            background: rgba(255, 255, 255, 0.25);
+            transform: translateY(-5px);
+        }
+        .btn-option {
+            width: 100%;
+            padding: 15px;
+            font-size: 18px;
+            font-weight: bold;
+        }
+        .back-btn {
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📑 Generate Invoice</h1>
+        <div class="option-card">
+        <form method="GET" action="{{ url_for('search_invoice') }}" style="display: flex;">
+            <input type="number" name="invoice_id" placeholder="Enter Invoice ID" required style="flex: 1; padding: 10px; border: 1px solid #ddd; border-radius: 8px 0 0 8px;">
+            <button type="submit" style="padding: 10px 15px; background: #007bff; color: white; border: none; border-radius: 0 8px 8px 0; cursor: pointer;">Search</button>
+        </form>
+    </div>
+
+
+        <div class="option-card">
+            <a href="{{ url_for('create_order') }}" class="btn btn-success btn-option">🛒 Create New Order</a>
+        </div>
+        
+        <h3 style="color: #ffdd57; margin-bottom: 15px;">View Existing Invoices:</h3>
+        
+        <div class="option-card">
+    <a href="{{ url_for('public_invoices', range_type='today') }}" class="btn btn-primary btn-option">📅 Today's Invoices</a>
+</div>
+
+<div class="option-card">
+    <a href="{{ url_for('public_invoices', range_type='week') }}" class="btn btn-info btn-option">📆 This Week's Invoices</a>
+</div>
+
+<div class="option-card">
+    <a href="{{ url_for('public_invoices', range_type='month') }}" class="btn btn-warning btn-option">📅 This Month's Invoices</a>
+</div>
+        
+        <a href="{{ url_for('dashboard') }}" class="btn btn-secondary back-btn">← Back to Dashboard</a>
+    </div>
+</body>
+</html>

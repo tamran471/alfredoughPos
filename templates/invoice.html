@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Invoice #{{ order[0] }}</title>
+    <style>
+        body {
+            font-family: "Lucida Console", Monaco, monospace;
+            max-width: 80mm;
+            margin: 0 auto;
+            padding: 5px;
+            background: white;
+            color: #000;
+            font-size: 11px;
+            line-height: 1.1;
+        }
+
+        .invoice-box {
+            padding: 3px;
+        }
+
+        h2 {
+            text-align: center;
+            margin: 2px 0;
+            font-size: 13px;
+            line-height: 1.1;
+        }
+
+        .business-info {
+            text-align: center;
+            margin-bottom: 5px;
+            line-height: 1.1;
+        }
+        
+        .business-info p {
+            margin: 2px 0;
+        }
+
+        .divider {
+            border-top: 1px solid #000;
+            margin: 4px 0;
+        }
+
+        .invoice-number {
+            text-align: center;
+            margin: 4px 0;
+            font-weight: bold;
+        }
+
+        .status-badge {
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-size: 10px;
+            font-weight: bold;
+            margin: 3px auto;
+            display: inline-block;
+        }
+        .status-completed { background-color: #000; color: white; }
+        .status-edited { background-color: #000; color: white; }
+        .status-returned { background-color: #000; color: white; }
+        .status-cancelled { background-color: #000; color: white; }
+
+        .customer-info {
+            margin: 4px 0;
+        }
+
+        .extra-info {
+            background-color: #f0f0f0;
+            padding: 4px;
+            margin: 4px 0;
+            border-left: 2px solid #000;
+            font-size: 10px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+            margin: 5px 0;
+            border: 1px solid #000;
+        }
+
+        th, td {
+            padding: 3px 2px;
+            text-align: left;
+        }
+
+        th {
+            border-bottom: 2px solid #000;
+            font-weight: 900;
+            font-size: 10px;
+            background-color: #f5f5f5;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .total-section {
+            border-top: 1px solid #000;
+            padding-top: 4px;
+            margin-top: 4px;
+            font-weight: bold;
+        }
+
+        .arabic-text {
+            text-align: center;
+            margin: 5px 0;
+            font-size: 9px;
+            line-height: 1.1;
+        }
+
+        .footer-text {
+            text-align: center;
+            margin-top: 8px;
+            font-size: 9px;
+            line-height: 1.1;
+        }
+
+        .print-btn, .manage-btn, .back-link {
+            display: block;
+            margin: 5px auto;
+            padding: 5px 10px;
+            background: #000;
+            color: white;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 10px;
+            text-align: center;
+            text-decoration: none;
+            width: 90%;
+        }
+
+        @media print {
+            .print-btn, .manage-btn, .back-link {
+                display: none;
+            }
+            body {
+                margin: 0;
+                padding: 2px;
+                font-size: 10px;
+            }
+            .invoice-box {
+                padding: 0;
+            }
+        }
+
+        .compact-line {
+            margin: 1px 0;
+        }
+        
+        .text-center {
+            text-align: center;
+        }
+        
+        .text-bold {
+            font-weight: bold;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+        }
+        
+        p {
+            margin: 1px 0;
+        }
+
+        .total-row {
+            display: flex;
+            justify-content: space-between;
+            margin: 2px 0;
+        }
+        
+        .grand-total {
+            border-top: 1px solid #000;
+            margin-top: 3px;
+            padding-top: 3px;
+            font-size: 12px;
+        }
+        
+        .charge-positive {
+            color: #000;
+        }
+        
+        .charge-negative {
+            color: #000;
+        }
+        
+        .charge-row {
+            font-size: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="invoice-box">
+    <!-- Business Header -->
+    <div class="business-info">
+        <h2>Alfredough</h2>
+        <p class="compact-line">Basheer colony, opposite city police</p>
+        <p class="compact-line">station kamalia</p>
+        <p class="compact-line">FOR ORDERS & COMPLAINT</p>
+        <p class="compact-line text-bold">(0305-6421115)</p>
+    </div>
+    
+    <div class="divider"></div>
+    
+    <!-- Invoice Number and Date -->
+    <div class="invoice-number">
+        <p class="compact-line"><strong>Invoice No. {{ order[0] }}</strong></p>
+        <p class="compact-line">{{ order[2].strftime('%d/%m/%Y %H:%M:%S') if order[2] else 'N/A' }}</p>
+    </div>
+    
+    <!-- Status badge -->
+    <div class="text-center">
+        {% if order[5] == 'cancelled' and replaced_by_order_id %}
+            <div class="replaced-notice" style="background: #ffc107; color: black; padding: 5px; margin: 5px 0; border-radius: 3px; font-size: 10px; text-align: center;">
+                ⚠️ This order was replaced by <a href="{{ url_for('view_invoice', order_id=replaced_by_order_id) }}">Invoice #{{ replaced_by_order_id }}</a>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Order Information -->
+    <div class="customer-info">
+        <p class="compact-line"><strong>Order Type:</strong> {{ order[3]|capitalize if order[3] else 'N/A' }}</p>
+    </div>
+
+    <!-- Extra Info Section -->
+    {% if order[4] %}
+    <div class="extra-info">
+        <strong>📝 Order detail:</strong><br>
+        {{ order[4] }}
+    </div>
+    {% endif %}
+
+    <!-- Order Items Table -->
+    <table>
+        <tr>
+            <th>Item</th>
+            <th>Qty</th>
+            <th>Price</th>
+            <th>Total</th>
+        </tr>
+
+        {% for item in items %}
+        <tr>
+            <td>
+                {% if item[0] and item[1] %}
+                    {{ item[0] }} ({{ item[1] }})
+                {% elif item[0] %}
+                    {{ item[0] }}
+                {% else %}
+                    Item
+                {% endif %}
+            </td>
+            <td>{{ item[3] }}</td>
+            <td>Rs. {{ item[2] }}</td>
+            <td>Rs. {{ item[2] * item[3] }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+
+    <!-- Totals Section - FIXED: Show all charges correctly -->
+    <div class="total-section">
+        <div class="total-row">
+            <span>Total Items:</span>
+            <span>{{ items|length }}</span>
+        </div>
+        
+        <!-- Subtotal before any charges -->
+        <div class="total-row">
+            <span>Subtotal:</span>
+            <span>Rs. {{ "%.2f"|format(original_total|float) }}</span>
+        </div>
+        
+        <!-- Discount (if any) - FIXED: Check properly -->
+        {% set discount_pct = discount_percent|float|default(0) %}
+        {% set discount_amt = discount_amount|float|default(0) %}
+        {% if discount_pct > 0 or discount_amt > 0 %}
+        <div class="total-row charge-row">
+            <span>Discount ({{ "%.1f"|format(discount_pct) }}%):</span>
+            <span class="charge-negative">- Rs. {{ "%.2f"|format(discount_amt) }}</span>
+        </div>
+        {% endif %}
+
+        <!-- Total after discount -->
+        <div class="total-row">
+            <span>After Discount:</span>
+            <span>Rs. {{ "%.2f"|format((original_total|float) - discount_amt) }}</span>
+        </div>
+        
+        <!-- Service Charges (Dine-in only) - FIXED: Show correctly -->
+        {% set svc_pct = service_percent|float|default(0) %}
+        {% set svc_amt = service_amount|float|default(0) %}
+        {% if svc_pct > 0 and svc_amt > 0 %}
+        <div class="total-row charge-row">
+            <span>Service Charges ({{ "%.1f"|format(svc_pct) }}%):</span>
+            <span class="charge-positive">+ Rs. {{ "%.2f"|format(svc_amt) }}</span>
+        </div>
+        {% endif %}
+        
+        <!-- Delivery Charges (Delivery orders only) - FIXED: Show correctly -->
+        {% set del_amt = delivery_amount|float|default(0) %}
+        {% if del_amt > 0 %}
+        <div class="total-row charge-row">
+            <span>Delivery Charges:</span>
+            <span class="charge-positive">+ Rs. {{ "%.2f"|format(del_amt) }}</span>
+        </div>
+        {% endif %}
+        
+        <!-- Refund amount (if returned or cancelled) -->
+        {% if order[6] and order[6]|float > 0 %}
+        <div class="total-row">
+            <span>Refunded:</span>
+            <span class="charge-negative">- Rs. {{ "%.2f"|format(order[6]|float) }}</span>
+        </div>
+        {% endif %}
+        
+        <!-- Grand Total -->
+        <div class="grand-total">
+            <div class="total-row" style="font-size: 12px;">
+                <strong>GRAND TOTAL:</strong>
+                <strong>Rs. {{ "%.2f"|format(order[1]|float) }}</strong>
+            </div>
+        </div>
+        
+        <!-- Net payable (if refund applied) -->
+        {% if order[6] and order[6]|float > 0 %}
+        <div class="total-row" style="border-top: 1px dashed #000; margin-top: 3px; padding-top: 3px;">
+            <span>Net Payable:</span>
+            <span>Rs. {{ "%.2f"|format((order[1]|float) - (order[6]|float)) }}</span>
+        </div>
+        {% endif %}
+    </div>
+    
+    <div class="divider"></div>
+    
+    <!-- Service/Charge Summary - FIXED: Show what was applied -->
+    {% set discount_pct = discount_percent|float|default(0) %}
+    {% set svc_pct = service_percent|float|default(0) %}
+    {% set del_amt = delivery_amount|float|default(0) %}
+    {% if discount_pct > 0 or svc_pct > 0 or del_amt > 0 %}
+    <div style="font-size: 9px; text-align: center; margin: 4px 0; color: #555;">
+        {% if discount_pct > 0 %}🔖 Discount: {{ "%.1f"|format(discount_pct) }}%{% endif %}
+        {% if svc_pct > 0 %} | 💰 Service: {{ "%.1f"|format(svc_pct) }}%{% endif %}
+        {% if del_amt > 0 %} | 🚚 Delivery: Rs. {{ "%.2f"|format(del_amt) }}{% endif %}
+    </div>
+    {% endif %}
+    
+    <div class="divider"></div>
+    
+    <!-- Staff Information -->
+    <div class="text-center">
+        <p class="compact-line text-bold">{{ staff_name if staff_name else 'TERMS & CONDITIONS' }}</p>
+    </div>
+    
+    <div class="divider"></div>
+    
+    <!-- Terms -->
+    <div class="arabic-text">
+        <p class="compact-line">Prices are inclusive of applicable taxes</p>
+        <p class="compact-line">Food items cannot be returned/exchanged</p>
+        <p class="compact-line">Min. order for delivery: Rs. 500</p>
+    </div>
+    
+    <div class="divider"></div>
+    
+    <!-- Footer -->
+    <div class="footer-text">
+        <p class="compact-line">Software by Tamran</p>
+        <p class="compact-line">POS: 0302-6710923</p>
+    </div>
+
+    <!-- Action Buttons -->
+    <button class="print-btn" onclick="window.print()">🖨️ Print Invoice</button>
+
+    {% if is_admin %}
+        <a href="{{ url_for('manage_order', order_id=order[0]) }}" class="manage-btn">⚙️ Manage Order</a>
+    {% endif %}
+    
+    <!-- Show link to original if this is an edited invoice -->
+    {% if original_order_id and is_admin %}
+    <div class="text-center">
+        <a href="{{ url_for('view_invoice', order_id=original_order_id) }}">📋 Original #{{ original_order_id }}</a>
+    </div>
+    {% endif %}
+
+    <div class="back-link">
+        {% if is_admin %}
+            <a href="{{ url_for('dashboard') }}">⬅ Dashboard</a>
+        {% else %}
+            <a href="{{ url_for('create_order') }}">⬅ New Order</a>
+        {% endif %}
+    </div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Service Charges Settings</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #1e1e2f, #2c2c54, #ff3c38);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding: 40px 20px;
+            min-height: 100vh;
+            color: white;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 30px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        h1 {
+            color: #ffdd57;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            font-weight: bold;
+            color: #ffdd57;
+            display: block;
+            margin-bottom: 8px;
+        }
+        input[type="number"] {
+            width: 100%;
+            padding: 12px;
+            border-radius: 10px;
+            border: 2px solid #ffdd57;
+            background: rgba(255,255,255,0.1);
+            color: white;
+            font-size: 1.1rem;
+        }
+        .current-setting {
+            background: rgba(255,221,87,0.2);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+            border: 1px solid #ffdd57;
+        }
+        .current-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #ffdd57;
+        }
+        .btn-save {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 30px;
+            font-weight: bold;
+            width: 100%;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .btn-save:hover {
+            background: #218838;
+            transform: translateY(-2px);
+        }
+        .btn-back {
+            display: inline-block;
+            margin-top: 20px;
+            background: #007bff;
+            color: white;
+            text-decoration: none;
+            padding: 10px 20px;
+            border-radius: 30px;
+            text-align: center;
+        }
+        .btn-back:hover {
+            background: #0056b3;
+        }
+        .info-text {
+            color: #aaa;
+            font-size: 0.9rem;
+            margin-top: 10px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>💰 Service Charges Settings</h1>
+        
+        <div class="current-setting">
+            <p style="margin: 0; color: #fff;">Current Service Charges:</p>
+            <div class="current-value">{{ current_percent }}%</div>
+            <p style="margin: 5px 0 0 0; color: #aaa;">All new orders will use this percentage</p>
+        </div>
+        
+        <form method="POST">
+            <div class="form-group">
+                <label>Set Service Charges Percentage:</label>
+                <input type="number" name="service_percent" min="0" max="100" step="0.1" 
+                       value="{{ current_percent }}" required>
+            </div>
+            
+            <button type="submit" class="btn-save">💾 Save Settings</button>
+        </form>
+        
+        <div class="info-text">
+            <p>✅ Set once - works for all future orders until you change it</p>
+            <p>📊 Service charges are calculated on total after discount</p>
+        </div>
+        
+        <div style="text-align: center;">
+            <a href="{{ url_for('dashboard') }}" class="btn-back">← Back to Dashboard</a>
+            <a href="{{ url_for('create_order') }}" class="btn-back" style="background: #28a745; margin-left: 10px;">➕ Create Order</a>
+        </div>
+    </div>
+</body>
+</html>

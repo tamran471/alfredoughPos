@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Admin Dashboard</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+      body {
+          height: 100vh;
+          display: flex;
+          justify-content: center;
+          align-items: flex-start;
+          background: linear-gradient(135deg, #1e1e2f, #2c2c54, #ff3c38);
+          font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+          margin: 0;
+          padding: 40px 20px;
+          overflow-x: hidden;
+          color: #fff;
+      }
+
+      /* Floating food icons */
+      .food-icon {
+          position: absolute;
+          font-size: 2.5rem;
+          opacity: 0.12;
+          animation: float 6s infinite ease-in-out;
+      }
+      .food1 { top: 10%; left: 12%; animation-delay: 0s; }
+      .food2 { top: 15%; right: 18%; animation-delay: 2s; }
+      .food3 { bottom: 15%; left: 25%; animation-delay: 4s; }
+      .food4 { bottom: 12%; right: 15%; animation-delay: 1s; }
+
+      @keyframes float {
+          0%, 100% { transform: translateY(0px); }
+          50% { transform: translateY(-20px); }
+      }
+
+      .dashboard-container {
+          width: 100%;
+          max-width: 1100px;
+          background: rgba(255, 255, 255, 0.08);
+          border-radius: 20px;
+          padding: 35px;
+          backdrop-filter: blur(10px);
+          box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+          animation: fadeIn 0.8s ease;
+          z-index: 5;
+      }
+
+      h2 {
+          color: #ffdd57;
+          font-weight: 700;
+          margin-bottom: 20px;
+      }
+      h3 {
+          color: #ffdd57;
+          margin-bottom: 20px;
+      }
+
+      .overview {
+          display: flex;
+          gap: 20px;
+          margin-bottom: 30px;
+          flex-wrap: wrap;
+      }
+
+      .card-custom {
+          flex: 1;
+          min-width: 250px;
+          background: rgba(255, 255, 255, 0.1);
+          border-radius: 15px;
+          padding: 20px;
+          box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+          transition: all 0.3s ease;
+      }
+      .card-custom:hover {
+          transform: translateY(-5px);
+          box-shadow: 0 12px 25px rgba(0,0,0,0.5);
+      }
+      .card-custom h4 {
+          color: #17a2b8;
+          margin-bottom: 15px;
+      }
+
+      .nav-links {
+          display: grid;
+          grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+          gap: 15px;
+          margin-top: 20px;
+      }
+      .nav-links a {
+          display: block;
+          text-align: center;
+          padding: 12px;
+          border-radius: 12px;
+          font-weight: 600;
+          text-decoration: none;
+          transition: all 0.3s ease;
+      }
+      .nav-links a:hover {
+          transform: translateY(-3px);
+          box-shadow: 0 6px 15px rgba(0,0,0,0.4);
+      }
+
+      .btn-add { background: #28a745; color: #fff; }
+      .btn-products { background: #17a2b8; color: #fff; }
+      .btn-order { background: #007bff; color: #fff; }
+      .btn-invoice { background: #ffc107; color: #222; }
+      .btn-kitchen { background: #ff6b35; color: #fff; } /* Kitchen Display Button */
+      .btn-stock { background: #6610f2; color: #fff; }
+      .btn-report { background: #e83e8c; color: #fff; }
+      .btn-logout { background: transparent; border: 1px solid #fff; color: #fff; }
+
+      @keyframes fadeIn {
+          from { opacity: 0; transform: translateY(20px); }
+          to { opacity: 1; transform: translateY(0); }
+      }
+  </style>
+</head>
+<body>
+
+    
+  <!-- Floating Food Emojis -->
+  <div class="food-icon food1">🍔</div>
+  <div class="food-icon food2">🍕</div>
+  <div class="food-icon food3">🍟</div>
+  <div class="food-icon food4">🥤</div>
+
+  <div class="dashboard-container">
+      <h2>👨‍🍳 Welcome, Admin!</h2>
+
+      <h3>📊 Sales Overview</h3>
+      <div class="overview">
+    <a href="{{ url_for('public_invoices', range_type='today') }}" class="card-custom" style="text-decoration: none; color: inherit; display: block;">
+        <div>
+            <h4>Today</h4>
+            <p><strong>Orders:</strong> {{ stats.today.orders }}</p>
+            <p><strong>Total:</strong> Rs. {{ stats.today.total }}</p>
+        </div>
+    </a>
+    
+    <a href="{{ url_for('public_invoices', range_type='week') }}" class="card-custom" style="text-decoration: none; color: inherit; display: block;">
+        <div>
+            <h4>This Week</h4>
+            <p><strong>Orders:</strong> {{ stats.week.orders }}</p>
+            <p><strong>Total:</strong> Rs. {{ stats.week.total }}</p>
+        </div>
+    </a>
+    
+    <a href="{{ url_for('public_invoices', range_type='month') }}" class="card-custom" style="text-decoration: none; color: inherit; display: block;">
+        <div>
+            <h4>This Month</h4>
+            <p><strong>Orders:</strong> {{ stats.month.orders }}</p>
+            <p><strong>Total:</strong> Rs. {{ stats.month.total }}</p>
+        </div>
+    </a>
+</div>
+      
+
+      <h3>⚙️ Quick Actions</h3>
+      <div class="nav-links">
+          <a href="{{ url_for('add_product') }}" class="btn-add">➕ Add Product</a>
+          <!-- Quick Actions section mein ye button add karo -->
+
+          <a href="{{ url_for('customers') }}" class="btn-customer" style="background: #6f42c1; color: white;">👥 Manage Customers</a>
+          <a href="{{ url_for('view_products') }}" class="btn-products">📦 View Products</a>
+          <a href="{{ url_for('create_order') }}" class="btn-order">🧾 Create Order</a>
+          <a href="{{ url_for('generate_invoice') }}" class="btn-invoice">📑 Generate Invoice</a>
+          <a href="{{ url_for('order_history') }}" class="btn-invoice">📋 Order History</a>
+          <!-- Kitchen Display ke liye yeh line change karein -->
+          <a href="{{ url_for('kitchen_simple') }}" class="btn-kitchen">👨‍🍳 Kitchen Display</a>
+          <a href="{{ url_for('kitchen_stock') }}" class="btn-stock">🥘 Kitchen Stock</a>
+          <a href="{{ url_for('daily_report') }}" class="btn-report">📈 View Daily Report</a>
+          <a href="{{ url_for('logout') }}" class="btn-logout">🚪 Logout</a>
+
+
+
+
+          
+    
+
+        
+        </div>
+
+
+        <!-- Secret Click Area -->
+<div style="width: 100%; height: 30px; background: transparent; margin: 5px 0; cursor: pointer;" 
+     onclick="promptPassword()" 
+     title="Click for admin menu">
+</div>
+
+<!-- Secret Menu - Initially Hidden -->
+<div id="secretMenu" style="display: none; margin-top: 10px; padding: 15px; 
+            border: 2px solid #ffdd57; border-radius: 10px; 
+            background: rgba(0,0,0,0.3);">
+    
+    <h4 style="color: #ffdd57; margin-bottom: 15px;">🔐 Admin Secret Menu</h4>
+
+
+
+     <!-- Add this near your other buttons -->
+            <div class="card-custom" style="margin-bottom: 20px;">
+                <h4>🔄 Database Mode</h4>
+                <p>Current: <strong>{{ 'POS2' if session.get('db_mode') == 'pos2' else 'POS1' }}</strong></p>
+                <a href="{{ url_for('toggle_secondary_db') }}" class="btn {% if config['SECONDARY_DB_ACTIVE'] %}btn-warning{% else %}btn-secondary{% endif %}" style="width: 100%; padding: 15px;">
+                    {% if config['SECONDARY_DB_ACTIVE'] %}
+                        🔴 TURN OFF Secondary Database
+                    {% else %}
+                        🟢 TURN ON Secondary Database
+                    {% endif %}
+                </a>
+                <small style="color: #aaa; display: block; margin-top: 5px;">
+                    When ON: Data saves to both DBs, Display shows POS2
+                </small>
+            </div>
+    
+    <a href="{{ url_for('sync_order_mapping') }}" class="btn btn-info" style="margin-top: 10px;">
+                🔄 Sync Order Mapping
+            </a>
+
+
+           <!-- Add this near your database mode button -->
+                <a href="{{ url_for('sync_databases') }}" 
+                style="display: block; width: 100%; padding: 10px; margin-top: 10px; 
+                        border-radius: 10px; text-align: center; font-weight: bold; 
+                        text-decoration: none; background: #17a2b8; color: white;">
+                    🔄 SYNC DATABASES (Copy products from pos1 to pos2)
+                </a>
+         
+
+
+    
+</div>
+
+<script>
+    function promptPassword() {
+        var password = prompt("Enter admin password to access secret menu:");
+        // Password change kar sakte hain
+        if (password === "7790") {  // Apni marzi ka password set karein
+            var menu = document.getElementById('secretMenu');
+            if (menu.style.display === 'none' || menu.style.display === '') {
+                menu.style.display = 'block';
+            } else {
+                menu.style.display = 'none';
+            }
+        } else if (password !== null) {
+            alert("Wrong password!");
+        }
+    }
+    
+    // Escape key se close
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+            var menu = document.getElementById('secretMenu');
+            if (menu.style.display === 'block') {
+                menu.style.display = 'none';
+            }
+        }
+    });
+</script>
+      </div>
+      
+  </div>
+</body>
+</html>

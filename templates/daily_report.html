@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Sales Report - {{ start_date }} to {{ end_date }}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f8f9fa;
+            color: #333;
+            padding: 20px;
+        }
+
+        .report-header {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            text-align: center;
+            margin-bottom: 15px;
+            height: 100%;
+        }
+
+        .stat-number {
+            font-size: 24px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            color: #6c757d;
+        }
+
+        .positive {
+            color: #28a745;
+        }
+
+        .negative {
+            color: #dc3545;
+        }
+
+        .neutral {
+            color: #ffc107;
+        }
+
+        .section-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        .date-range-selector {
+            max-width: 500px;
+            margin: 0 auto 20px auto;
+        }
+
+        .order-status-badge {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .status-completed { background-color: #28a745; color: white; }
+        .status-cancelled { background-color: #dc3545; color: white; }
+        .status-returned { background-color: #ffc107; color: black; }
+        .status-edited { background-color: #17a2b8; color: white; }
+
+        .table-hover tbody tr:hover {
+            background-color: #f8f9fa;
+        }
+        
+        .quick-range-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 15px;
+            justify-content: center;
+        }
+        
+        .quick-range-btn {
+            padding: 5px 10px;
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+            background: white;
+            cursor: pointer;
+            text-decoration: none;
+            color: #333;
+        }
+        
+        .quick-range-btn:hover {
+            background: #e9ecef;
+        }
+        
+        .quick-range-btn.active {
+            background: #007bff;
+            color: white;
+            border-color: #007bff;
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid">
+        <!-- Header Section -->
+        <div class="report-header">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h2 class="mb-0">📊 Sales Report</h2>
+                    <h4 class="text-muted">{{ start_date }} to {{ end_date }} ({{ date_range_days }} days)</h4>
+                </div>
+                <div class="col-md-4 text-end">
+                    <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">⬅ Dashboard</a>
+                    <button onclick="window.print()" class="btn btn-primary">🖨️ Print</button>
+                </div>
+            </div>
+
+            <!-- Date Range Selector -->
+            <div class="row mt-3">
+                <div class="col-md-8 mx-auto">
+                    <form method="POST" class="date-range-selector">
+                        <div class="row">
+                            <div class="col-md-5">
+                                <label class="form-label">From Date</label>
+                                <input type="date" name="start_date" value="{{ start_date }}" 
+                                       class="form-control" required>
+                            </div>
+                            <div class="col-md-5">
+                                <label class="form-label">To Date</label>
+                                <input type="date" name="end_date" value="{{ end_date }}" 
+                                       class="form-control" required>
+                            </div>
+                            <div class="col-md-2 d-flex align-items-end">
+                                <button type="submit" class="btn btn-primary w-100">Show Report</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Quick Date Range Buttons -->
+            <div class="row mt-2">
+                <div class="col-12">
+                    <div class="quick-range-buttons">
+                        <a href="{{ url_for('daily_report', start_date=default_start, end_date=default_end) }}" 
+                           class="quick-range-btn {% if date_range_days == 8 %}active{% endif %}">
+                            Last 7 Days
+                        </a>
+                        <a href="{{ url_for('daily_report', start_date=last_30_days, end_date=default_end) }}" 
+                           class="quick-range-btn {% if date_range_days == 31 %}active{% endif %}">
+                            Last 30 Days
+                        </a>
+                        <a href="{{ url_for('daily_report', start_date=this_month, end_date=default_end) }}" 
+                           class="quick-range-btn">
+                            This Month
+                        </a>
+                        <a href="{{ url_for('daily_report', start_date=last_90_days, end_date=default_end) }}" 
+                           class="quick-range-btn">
+                            Last 90 Days
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Summary Statistics -->
+        <div class="row">
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <div class="stat-number">{{ order_summary.total_orders }}</div>
+                    <div class="stat-label">Total Orders</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <div class="stat-number positive">Rs. {{ "%.2f"|format(order_summary.total_sales) }}</div>
+                    <div class="stat-label">Net Sales</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <div class="stat-number">{{ order_summary.completed_orders }}</div>
+                    <div class="stat-label">Completed Orders</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <div class="stat-number negative">{{ order_summary.cancelled_orders }}</div>
+                    <div class="stat-label">Cancelled Orders</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Detailed Statistics -->
+        <div class="row">
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <div class="stat-number negative">{{ order_summary.returned_orders }}</div>
+                    <div class="stat-label">Returned Orders</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <div class="stat-number neutral">{{ order_summary.edited_orders }}</div>
+                    <div class="stat-label">Edited Orders</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <div class="stat-number negative">Rs. {{ "%.2f"|format(order_summary.cancelled_amount + order_summary.returned_amount) }}</div>
+                    <div class="stat-label">Total Refunds</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <div class="stat-number">Rs. {{ "%.2f"|format(order_summary.average_order_value) }}</div>
+                    <div class="stat-label">Avg Order Value</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Daily Sales Trend -->
+        <div class="section-card">
+            <h4>📅 Daily Sales Trend</h4>
+            <div class="table-responsive">
+                <table class="table table-bordered">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Date</th>
+                            <th>Orders</th>
+                            <th>Sales Amount</th>
+                            <th>Average per Order</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for day in daily_trend %}
+                        <tr>
+                            <td>{{ day.sale_date }}</td>
+                            <td>{{ day.order_count }}</td>
+                            <td>Rs. {{ "%.2f"|format(day.sales_amount) }}</td>
+                            <td>Rs. {{ "%.2f"|format(day.sales_amount/day.order_count if day.order_count > 0 else 0) }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Order Type Breakdown -->
+        <div class="section-card">
+            <h4>📋 Order Type Breakdown</h4>
+            <div class="table-responsive">
+                <table class="table table-bordered">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Order Type</th>
+                            <th>Order Count</th>
+                            <th>Sales Amount</th>
+                            <th>Average per Order</th>
+                            <th>% of Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for order_type in order_type_breakdown %}
+                        <tr>
+                            <td>{{ order_type.order_type|capitalize }}</td>
+                            <td>{{ order_type.count }}</td>
+                            <td>Rs. {{ "%.2f"|format(order_type.amount) }}</td>
+                            <td>Rs. {{ "%.2f"|format(order_type.amount/order_type.count if order_type.count > 0 else 0) }}</td>
+                            <td>{{ "%.1f"|format((order_type.amount/order_summary.total_sales)*100 if order_summary.total_sales > 0 else 0) }}%</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Date Range Orders List -->
+        <div class="section-card">
+            <h4>📝 Orders ({{ date_range_orders|length }})</h4>
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Order #</th>
+                            <th>Type</th>
+                            <th>Status</th>
+                            <th>Total Amount</th>
+                            <th>Net Amount</th>
+                            <th>Date & Time</th>
+                            <th>Info</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for order in date_range_orders %}
+                        <tr>
+                            <td><a href="{{ url_for('view_invoice', order_id=order.id) }}">#{{ order.id }}</a></td>
+                            <td>{{ order.order_type }}</td>
+                            <td>
+                                <span class="order-status-badge status-{{ order.status }}">
+                                    {{ order.status|upper }}
+                                </span>
+                            </td>
+                            <td>Rs. {{ "%.2f"|format(order.total_amount) }}</td>
+                            <td>Rs. {{ "%.2f"|format(order.net_amount) }}</td>
+                            <td>{{ order.created_at.strftime('%d-%m-%Y %H:%M') if order.created_at else 'N/A' }}</td>
+                            <td>{{ order.extra_info or '-' }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Complete Selling Products -->
+        <!-- Complete Selling Products -->
+        <div class="section-card">
+            <h4>🛒 Complete Selling Products ({{ complete_products|length }} items)</h4>
+            <div class="table-responsive">
+                <table class="table table-bordered">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>#</th>
+                            <th>Product</th>
+                            <th>Variant</th>
+                            <th>Unit Price</th>
+                            <th>Quantity Sold</th>
+                            <th>Total Value</th>
+                            <th>% of Sales</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% set total_all_products = namespace(value=0) %}
+                        {% set total_quantity = namespace(value=0) %}
+                        
+                        {% for product in complete_products %}
+                        {% set total_all_products.value = total_all_products.value + (product.total_value|float) %}
+                        {% set total_quantity.value = total_quantity.value + (product.total_quantity|int) %}
+                        <tr>
+                            <td>{{ loop.index }}</td>
+                            <td>{{ product.name }}</td>
+                            <td>{{ product.variant_name }}</td>
+                            <td>Rs. {{ "%.2f"|format(product.unit_price|float) }}</td>
+                            <td>{{ product.total_quantity }}</td>
+                            <td>Rs. {{ "%.2f"|format(product.total_value|float) }}</td>
+                            <td>
+                                {% if order_summary.total_sales > 0 %}
+                                    {{ "%.1f"|format((product.total_value|float/order_summary.total_sales)*100) }}%
+                                {% else %}
+                                    0%
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                        
+                        {% if complete_products %}
+                        <tr style="font-weight: bold; background: #e3f2fd;">
+                            <td colspan="4">Total</td>
+                            <td>{{ total_quantity.value }}</td>
+                            <td>Rs. {{ "%.2f"|format(total_all_products.value) }}</td>
+                            <td>100%</td>
+                        </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- Summary Stats -->
+            {% if complete_products %}
+            <div class="row mt-3">
+                <div class="col-md-3">
+                    <div class="stat-card">
+                        <div class="stat-number">{{ complete_products|length }}</div>
+                        <div class="stat-label">Unique Items</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card">
+                        <div class="stat-number">{{ total_quantity.value }}</div>
+                        <div class="stat-label">Total Items Sold</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card">
+                        {% if total_quantity.value > 0 %}
+                            {% set avg_price = (total_all_products.value / total_quantity.value|float) %}
+                            <div class="stat-number">Rs. {{ "%.2f"|format(avg_price) }}</div>
+                        {% else %}
+                            <div class="stat-number">Rs. 0.00</div>
+                        {% endif %}
+                        <div class="stat-label">Avg Price per Item</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card">
+                        {% if order_summary.total_orders > 0 %}
+                            {% set avg_items_per_order = (total_quantity.value|float / order_summary.total_orders) %}
+                            <div class="stat-number">{{ "%.1f"|format(avg_items_per_order) }}</div>
+                        {% else %}
+                            <div class="stat-number">0.0</div>
+                        {% endif %}
+                        <div class="stat-label">Avg Items per Order</div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+        <!-- Hourly Sales Pattern -->
+        <div class="section-card">
+            <h4>⏰ Hourly Sales Pattern</h4>
+            <div class="table-responsive">
+                <table class="table table-bordered">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Hour</th>
+                            <th>Orders</th>
+                            <th>Sales Amount</th>
+                            <th>Average per Order</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for hour in hourly_trend %}
+                        <tr>
+                            <td>{{ hour.hour }}:00 - {{ hour.hour }}:59</td>
+                            <td>{{ hour.order_count }}</td>
+                            <td>Rs. {{ "%.2f"|format(hour.sales_amount) }}</td>
+                            <td>Rs. {{ "%.2f"|format(hour.sales_amount/hour.order_count if hour.order_count > 0 else 0) }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

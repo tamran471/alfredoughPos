@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Kitchen Stock History - {{ range_type|capitalize }}</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; background-color: #f5f5f5; }
+        h2 { color: #333; margin-bottom: 20px; }
+        a.back-btn { display:inline-block; padding:10px 20px; margin-bottom:20px; background:#007bff; color:white; text-decoration:none; border-radius:5px; font-weight:bold; border:2px solid black; }
+        table { width:100%; border-collapse: collapse; margin-top:15px; background:white; border-radius:8px; overflow:hidden; box-shadow:0 2px 5px rgba(0,0,0,0.1); }
+        th, td { padding:12px; border:1px solid #ddd; text-align:left; }
+        th { background-color: #007bff; color:white; }
+        tr:nth-child(even) { background-color:#f9f9f9; }
+        .tag { padding:5px 10px; border-radius:5px; font-size:14px; font-weight:bold; }
+        .tag.added { background-color:#28a745; color:white; }
+        .tag.use { background-color:#dc3545; color:white; }
+        .tag.update { background-color:#17a2b8; color:white; }
+        .tag.delete { background-color:#6c757d; color:white; }
+    </style>
+</head>
+<body>
+
+    <a href="{{ url_for('kitchen_stock') }}" class="back-btn">← Back to Stock</a>
+
+    <h2>Kitchen Stock History - {{ range_type|capitalize }}</h2>
+
+    <table>
+        <tr>
+            <th>ID</th>
+            <th>Item</th>
+            <th>Action</th>
+            <th>Quantity</th>
+            <th>Unit</th>
+            <th>Note</th>
+            <th>Date</th>
+        </tr>
+        {% for row in history %}
+        <tr>
+            <td>{{ row.id }}</td>
+            <td>{{ row.name if row.name else 'Deleted Item' }}</td>
+            <td>
+                {% if row.action == 'add' %}
+                    <span class="tag added">Added</span>
+                {% elif row.action == 'use' %}
+                    <span class="tag use">Used</span>
+                {% elif row.action == 'update' %}
+                    <span class="tag update">Updated</span>
+                {% elif row.action == 'delete' %}
+                    <span class="tag delete">Deleted</span>
+                {% else %}
+                    <span class="tag">{{ row.action }}</span>
+                {% endif %}
+            </td>
+            <td>{{ row.quantity }}</td>
+            <td>{{ row.unit }}</td>
+            <td>{{ row.note }}</td>
+            <td>{{ row.created_at }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+
+</body>
+</html>

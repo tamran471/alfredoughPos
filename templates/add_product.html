@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Add Product</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+      body {
+          background: linear-gradient(135deg, #1e1e2f, #2c2c54, #ff3c38);
+          font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+          margin: 0;
+          padding: 40px 20px;
+          color: #fff;
+          display: flex;
+          justify-content: center;
+          align-items: flex-start;
+          min-height: 100vh;
+      }
+
+      .food-icon {
+          position: absolute;
+          font-size: 2.5rem;
+          opacity: 0.12;
+          animation: float 6s infinite ease-in-out;
+      }
+      .food1 { top: 10%; left: 12%; animation-delay: 0s; }
+      .food2 { top: 15%; right: 18%; animation-delay: 2s; }
+      .food3 { bottom: 15%; left: 25%; animation-delay: 4s; }
+      .food4 { bottom: 12%; right: 15%; animation-delay: 1s; }
+
+      @keyframes float {
+          0%, 100% { transform: translateY(0px); }
+          50% { transform: translateY(-20px); }
+      }
+
+      .form-container {
+          width: 100%;
+          max-width: 650px;
+          background: rgba(255, 255, 255, 0.08);
+          border-radius: 20px;
+          padding: 35px;
+          backdrop-filter: blur(12px);
+          box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+          animation: fadeIn 0.8s ease;
+          z-index: 5;
+      }
+
+      h2 {
+          text-align: center;
+          color: #ffdd57;
+          margin-bottom: 25px;
+          font-weight: 700;
+      }
+
+      label {
+          font-weight: 600;
+          margin-top: 10px;
+          color: #ffdd57;
+      }
+
+      input, select {
+          width: 100%;
+          padding: 10px;
+          margin-top: 5px;
+          margin-bottom: 15px;
+          border: none;
+          border-radius: 10px;
+          outline: none;
+          background: rgba(255,255,255,0.1);
+          color: #fff;
+      }
+      input::placeholder {
+          color: #bbb;
+      }
+
+      .variant-row {
+          display: flex;
+          gap: 10px;
+          margin-bottom: 10px;
+      }
+      .variant-row input {
+          flex: 1;
+      }
+      .variant-row button {
+          background: #ff3c38;
+          border: none;
+          color: #fff;
+          padding: 8px 12px;
+          border-radius: 8px;
+          cursor: pointer;
+          font-weight: 600;
+          transition: 0.3s;
+      }
+      .variant-row button:hover {
+          background: #ff1a1a;
+      }
+
+      .btn-add-variant {
+          background: #28a745;
+          color: #fff;
+          border: none;
+          padding: 10px 15px;
+          border-radius: 10px;
+          font-weight: bold;
+          cursor: pointer;
+          transition: all 0.3s;
+      }
+      .btn-add-variant:hover {
+          background: #218838;
+      }
+
+      .btn-submit {
+          width: 100%;
+          background: #007bff;
+          color: #fff;
+          border: none;
+          padding: 12px;
+          border-radius: 12px;
+          font-size: 16px;
+          font-weight: bold;
+          cursor: pointer;
+          transition: all 0.3s;
+          margin-top: 15px;
+      }
+      .btn-submit:hover {
+          background: #0056b3;
+      }
+
+      @keyframes fadeIn {
+          from { opacity: 0; transform: translateY(20px); }
+          to { opacity: 1; transform: translateY(0); }
+      }
+  </style>
+  <script>
+      function addVariantRow() {
+          const container = document.getElementById('variants-container');
+          const row = document.createElement('div');
+          row.classList.add('variant-row');
+
+          row.innerHTML = `
+              <input type="text" name="variant_name[]" placeholder="Variant Name" required>
+              <input type="number" step="0.01" name="price[]" placeholder="Variant Price" required>
+              <button type="button" onclick="this.parentElement.remove()">✖</button>
+          `;
+          container.appendChild(row);
+      }
+  </script>
+</head>
+<body>
+  <!-- Floating Food Emojis -->
+  <div class="food-icon food1">🍔</div>
+  <div class="food-icon food2">🍕</div>
+  <div class="food-icon food3">🍟</div>
+  <div class="food-icon food4">🥤</div>
+
+  <div class="form-container">
+      <h2>🍔 Add Product with Variants</h2>
+      <form method="POST" action="/add_product">
+          <label>Product Name:</label>
+          <input type="text" name="name" placeholder="Enter product name" required>
+
+          <label>Select Existing Category:</label>
+          <select name="category_id">
+              {% for category in categories %}
+                  <option value="{{ category[0] }}">{{ category[1] }}</option>
+              {% endfor %}
+          </select>
+
+          <label>Or Create New Category:</label>
+          <input type="text" name="new_category" placeholder="Leave blank if not adding new">
+
+          <h3 style="color:#ffdd57; margin-top:20px;">Variants:</h3>
+          <div id="variants-container">
+              <div class="variant-row">
+                  <input type="text" name="variant_name[]" placeholder="Variant Name" required>
+                  <input type="number" step="0.01" name="price[]" placeholder="Variant Price" required>
+              </div>
+          </div>
+          <button type="button" class="btn-add-variant" onclick="addVariantRow()">+ Add Variant</button>
+
+          <button type="submit" class="btn-submit">✅ Add Product</button>
+      </form>
+  </div>
+</body>
+</html>

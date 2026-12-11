@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>View Products</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <style>
+      body {
+          background: linear-gradient(135deg, #1e1e2f, #2c2c54, #ff3c38);
+          font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+          margin: 0;
+          padding: 40px 20px;
+          color: #fff;
+          min-height: 100vh;
+      }
+
+      h1 {
+          text-align: center;
+          color: #ffdd57;
+          margin-bottom: 30px;
+          font-weight: 700;
+      }
+
+      .category-card {
+          background: rgba(255,255,255,0.08);
+          border-radius: 15px;
+          padding: 15px 20px;
+          margin-bottom: 15px;
+          backdrop-filter: blur(12px);
+          box-shadow: 0 8px 20px rgba(0,0,0,0.5);
+          cursor: pointer;
+          transition: 0.3s;
+      }
+
+      .category-card:hover {
+          background: rgba(255,255,255,0.15);
+      }
+
+      .category-card h2 {
+          margin: 0;
+          font-size: 1.3rem;
+          color: #ffdd57;
+      }
+
+      .product-item {
+          background: rgba(255,255,255,0.05);
+          border-radius: 12px;
+          padding: 12px;
+          margin-bottom: 12px;
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+      }
+
+      .product-item strong {
+          font-size: 1.05rem;
+          color: #fff;
+      }
+
+      .variant-list {
+          margin-top: 5px;
+          font-size: 0.9rem;
+          color: #ddd;
+      }
+
+      .delete-form button {
+          background: #ff3c38;
+          border: none;
+          padding: 6px 12px;
+          border-radius: 8px;
+          color: #fff;
+          font-weight: bold;
+          cursor: pointer;
+          transition: 0.3s;
+      }
+      .delete-form button:hover {
+          background: #ff1a1a;
+      }
+
+      .back-button {
+          display: inline-block;
+          padding: 10px 18px;
+          background: #007bff;
+          color: white;
+          text-decoration: none;
+          border-radius: 10px;
+          margin-bottom: 20px;
+          font-weight: bold;
+          transition: all 0.3s;
+      }
+      .back-button:hover {
+          background: #0056b3;
+      }
+  </style>
+</head>
+<body>
+  <a href="{{ url_for('dashboard') }}" class="back-button">← Back to Dashboard</a>
+
+  <h1>📦 Products by Category</h1>
+
+  <div class="accordion" id="categoryAccordion">
+      {% for category, products in category_products.items() %}
+          <div class="category-card" data-bs-toggle="collapse" data-bs-target="#collapse{{ loop.index }}">
+              <h2>{{ category }}</h2>
+          </div>
+
+          <div id="collapse{{ loop.index }}" class="collapse" data-bs-parent="#categoryAccordion">
+              <div class="mt-3 mb-4">
+                  {% for product_id, product in products.items() %}
+                      <div class="product-item">
+                          <div>
+                              <strong>{{ product.name }}</strong>
+                              {% if product.variants %}
+                                  <div class="variant-list">
+                                      {% for variant in product.variants %}
+                                          <div>• {{ variant.variant_name }} — {{ variant.price }} PKR</div>
+                                      {% endfor %}
+                                  </div>
+                              {% else %}
+                                  <div class="variant-list">No variants available.</div>
+                              {% endif %}
+                          </div>
+                          <form action="{{ url_for('delete_product', product_id=product_id) }}" method="post" class="delete-form">
+                              <button type="submit">Delete</button>
+                          </form>
+                      </div>
+                  {% endfor %}
+              </div>
+          </div>
+      {% endfor %}
+  </div>
+</body>
+</html>

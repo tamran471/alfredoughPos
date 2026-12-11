@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>{{ range_type.capitalize() }} Invoices</title>
+</head>
+<body>
+    <a href="/dashboard" class="back-btn">← DASHBOARD</a>
+    <h1>{{ range_type.capitalize() }} Invoices</h1>
+
+    {% if invoices %}
+        <table border="1">
+            <tr>
+                <th>Invoice ID</th>
+                <th>Total Amount</th>
+                <th>Date</th>
+                <th>Order Type</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+            {% for invoice in invoices %}
+            <tr>
+                <td>{{ invoice.id }}</td>
+                <td>Rs. {{ "%.2f"|format(invoice.total_amount) }}</td>
+                <td>
+                    {% if invoice.created_at.__class__.__name__ == "datetime" %}
+                        {{ invoice.created_at.strftime("%d-%m-%Y %H:%M") }}
+                    {% else %}
+                        {{ invoice.created_at }}
+                    {% endif %}
+                </td>
+                <td>{{ invoice.order_type }}</td>
+                <td>
+                    {% if invoice.status == 'edited' %}
+                        <span style="color:orange; font-weight:bold;">Edited</span>
+                    {% elif invoice.status == 'returned' %}
+                        <span style="color:red; font-weight:bold;">Returned</span>
+                    {% elif invoice.status == 'cancelled' %}
+                        <span style="color:gray; font-weight:bold;">Cancelled</span>
+                    {% else %}
+                        <span style="color:green;">Completed</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <a href="{{ url_for('view_invoice', order_id=invoice.id) }}">View</a> |
+                    <a href="{{ url_for('manage_order', order_id=invoice.id) }}">Manage</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+    {% else %}
+        <p>No invoices found for this period.</p>
+    {% endif %}
+
+    <br>
+ 
+    <a href="{{ url_for('generate_invoice') }}">Back</a>
+</body>
+</html>
